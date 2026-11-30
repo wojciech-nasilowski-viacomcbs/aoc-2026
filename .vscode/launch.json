@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AoC: run day (input)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/aoc.py",
+      "args": ["run", "${input:day}"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "AoC: run day (sample)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/aoc.py",
+      "args": ["run", "${input:day}", "-s"],
+      "console": "integratedTerminal"
+    }
+  ],
+  "inputs": [
+    { "id": "day", "type": "promptString", "description": "Numer dnia (1-12)", "default": "1" }
+  ]
+}
