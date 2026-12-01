@@ -41,6 +41,35 @@ Runner odmawia startu, gdy plik wejsciowy nie istnieje lub jest pusty
 (`pusty lub brak pliku wejsciowego`). `./aoc.py new N` tworzy pusty `inputs/dayNN_sample.txt` - przyklad
 z tresci trzeba wkleic recznie. Pelny input: `./aoc.py fetch N` (wymaga `AOC_SESSION`).
 
+## Wersja C++ (rownolegla)
+
+Ten sam dzien mozna rozwiazac tez w C++. Pliki leza w `cpp/`, runner jest wspolny - dochodzi flaga `--cpp`:
+
+```bash
+./aoc.py new 1 --cpp        # cpp/day01.cpp z szablonu (input jak w wersji Pythonowej)
+./aoc.py run 1 -s --cpp     # kompiluje do build/day01 (tylko gdy zrodlo lub aoc.hpp nowsze) i odpala na sample
+./aoc.py run 1 --cpp        # pelny input
+```
+
+Szablon `cpp/dayNN.cpp` ma te same trzy funkcje co Python i konczy sie makrem, ktore dostarcza `main()`:
+
+```cpp
+using Data = std::vector<std::string>;
+static Data parse(const std::string& text) { return aoc::lines(text); }
+static aoc::Result part1(const Data& data) { return 0; }   // Result = variant<long long, string>
+static aoc::Result part2(const Data& data) { return 0; }
+AOC_MAIN(parse, part1, part2)
+```
+
+Zmieniasz `Data` i `parse`, gdy dzien potrzebuje innej struktury niz lista linii. W `cpp/aoc.hpp` sa pomocnicze
+`aoc::lines`, `aoc::blocks` (bloki po pustej linii), `aoc::split`, `aoc::strip`, `aoc::ints` (wszystkie liczby
+z tekstu). Format wyjscia i pomiar czasu sa identyczne jak w Pythonie, wiec wyniki obu wersji mozna porownac
+jeden pod drugim.
+
+Kompilator: `c++` z PATH (Apple clang), flagi `-std=c++20 -O2 -Wall -Wextra`. Nadpisanie: zmienne srodowiskowe
+`CXX` i `CXXFLAGS`, np. `CXXFLAGS="-std=c++20 -O0 -g" ./aoc.py run 1 --cpp` do debugowania w lldb.
+Plik `.clangd` daje podpowiedzi w Cursorze/VS Code (rozszerzenie clangd). Binarki w `build/` sa w `.gitignore`.
+
 ## Debug
 
 - `print()` w srodku `part1`/`part2` dziala normalnie, runner nie przechwytuje stdout.

@@ -18,7 +18,6 @@ def count_sorted(data):
 def part1(data) -> int | str:
     memoSorted = count_sorted(data)
     top3 = memoSorted[-3:]
-    print(top3)
     result = 1
     for item in top3:
         result *= item[1]
@@ -27,8 +26,8 @@ def part1(data) -> int | str:
 def part2(data) -> int | str:
     memoSorted = count_sorted(data)
     top3 = memoSorted[:3]
-    print(top3)
     result = 1
+
     for item in top3:
         result *= item[1]
     return result
