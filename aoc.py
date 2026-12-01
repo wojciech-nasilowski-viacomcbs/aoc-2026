@@ -17,7 +17,11 @@ ROOT = Path(__file__).resolve().parent
 DAYS = ROOT / "days"
 INPUTS = ROOT / "inputs"
 
-TEMPLATE = '''"""Dzien {day:02d} - https://adventofcode.com/{year}/day/{day}"""
+TEMPLATE = '''"""Dzien {day:02d} - https://adventofcode.com/{year}/day/{day}
+
+Uruchamianie (z katalogu repo): ./aoc.py run {day} -s   (sample)   |   ./aoc.py run {day}   (pelny input)
+Runner wola parse(text) -> part1(data), part2(data) i drukuje wyniki. Szczegoly: README.md
+"""
 
 
 def parse(text: str):
