@@ -135,11 +135,16 @@ def build_cpp(day: int) -> Path:
         sys.exit(f"brak zrodla: {src}  (./aoc.py new {day} --cpp)")
     BUILD.mkdir(exist_ok=True)
     exe = BUILD / f"day{day:02d}"
+    stamp = BUILD / f"day{day:02d}.flags"  # zapamietane CXX+CXXFLAGS, zmiana flag = rekompilacja
+    cmd = [CXX, *CXXFLAGS, "-I", str(CPP), "-o", str(exe), str(src)]
     deps = [src, CPP / "aoc.hpp"]
-    if not exe.exists() or any(d.stat().st_mtime > exe.stat().st_mtime for d in deps if d.exists()):
-        cmd = [CXX, *CXXFLAGS, "-I", str(CPP), "-o", str(exe), str(src)]
+    stale = not exe.exists() or any(
+        d.stat().st_mtime > exe.stat().st_mtime for d in deps if d.exists()
+    )
+    if stale or not stamp.exists() or stamp.read_text() != shlex.join(cmd):
         print("$", shlex.join(cmd), flush=True)
         subprocess.run(cmd, check=True)
+        stamp.write_text(shlex.join(cmd))
     return exe
 
 
