@@ -10,6 +10,7 @@ source .venv/bin/activate
 ./aoc.py new 1          # szablon days/day01.py + input (gdy AOC_SESSION w .env)
 ./aoc.py run 1 -s       # test na inputs/day01_sample.txt (wklej przyklad z tresci)
 ./aoc.py run 1          # pelny input
+./aoc.py run 1 -s2      # drugi przyklad: inputs/day01_sample2.txt (analogicznie -s3, ...)
 ```
 
 Ciasteczko sesji: skopiuj `.env.example` do `.env` i wpisz `AOC_SESSION` (adventofcode.com -> DevTools -> Cookies -> `session`).

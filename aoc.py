@@ -5,6 +5,7 @@
 ./aoc.py fetch 3      # pobiera inputs/day03.txt
 ./aoc.py run 3        # uruchamia days/day03.py na inputs/day03.txt
 ./aoc.py run 3 -s     # uruchamia na inputs/day03_sample.txt
+./aoc.py run 3 -s2    # uruchamia na inputs/day03_sample2.txt (kolejne przyklady: -s3, ...)
 
 Wersja C++ (ta sama flaga do new i run):
 ./aoc.py new 3 --cpp  # tworzy cpp/day03.cpp z szablonu (+ input jak wyzej)
@@ -122,8 +123,10 @@ def new(day: int, cpp: bool = False):
     fetch(day)
 
 
-def input_path(day: int, sample: bool) -> Path:
-    inp = INPUTS / (f"day{day:02d}_sample.txt" if sample else f"day{day:02d}.txt")
+def input_path(day: int, sample: str | None) -> Path:
+    """sample: None = pelny input, "" = dayNN_sample.txt, "2" = dayNN_sample2.txt itd."""
+    name = f"day{day:02d}.txt" if sample is None else f"day{day:02d}_sample{sample}.txt"
+    inp = INPUTS / name
     if not inp.exists() or inp.stat().st_size == 0:
         sys.exit(f"pusty lub brak pliku wejsciowego: {inp}")
     return inp
@@ -148,13 +151,21 @@ def build_cpp(day: int) -> Path:
     return exe
 
 
-def run_cpp(day: int, sample: bool):
+def sample_flag(flags: set[str]) -> str | None:
+    """-s -> "", -s2 -> "2", brak -> None."""
+    for f in flags:
+        if f == "-s" or (f.startswith("-s") and f[2:].isdigit()):
+            return f[2:]
+    return None
+
+
+def run_cpp(day: int, sample: str | None):
     inp = input_path(day, sample)
     exe = build_cpp(day)
     sys.exit(subprocess.run([str(exe), str(inp)], check=False).returncode)
 
 
-def run(day: int, sample: bool):
+def run(day: int, sample: str | None):
     f = DAYS / f"day{day:02d}.py"
     inp = input_path(day, sample)
     spec = importlib.util.spec_from_file_location(f.stem, f)
@@ -180,9 +191,9 @@ def main(argv):
     elif cmd == "fetch":
         fetch(day)
     elif cpp:
-        run_cpp(day, "-s" in flags)
+        run_cpp(day, sample_flag(flags))
     else:
-        run(day, "-s" in flags)
+        run(day, sample_flag(flags))
 
 
 if __name__ == "__main__":
