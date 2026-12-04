@@ -1,45 +1,38 @@
-// Dzien 04 - https://adventofcode.com/2026/day/4
-//
-// Uruchamianie (z katalogu repo): ./aoc.py run 4 -s --cpp   (sample)   |   ./aoc.py run 4 --cpp   (pelny input)
-// Runner kompiluje do build/day04 i wola parse(text) -> part1(data), part2(data). Szczegoly: README.md
-//
-// Kazda linia inputu = jeden kod kreskowy (litery roygbv i '?'). Wynik = suma po kodach.
-// Struktura 1:1 z days/day04.py: fits(), min_instructions(), part1 = suma.
-
 #include "aoc.hpp"
 
 using Data = std::vector<std::string>;
 
 static Data parse(const std::string& text) { return aoc::lines(text); }
 
-// Czy wzorek o dlugosci p, powtarzany w kolko, moze pasowac do kodu ('?' pasuje do wszystkiego).
-static bool fits(const std::string& code, std::size_t p) {
-    // TODO: pozycje i, i+p, i+2p, ... musza miec ten sam kolor (pomijajac '?')
-    (void)code;
-    (void)p;
-    return false;
-}
-
-// Najkrotszy wzorek pasujacy do kodu. p = code.size() pasuje zawsze.
-static long long min_instructions(const std::string& code) {
-    for (std::size_t p = 1; p <= code.size(); ++p) {
-        if (fits(code, p)) return static_cast<long long>(p);
+static bool fits_pattern_length(const std::string& barcode, std::size_t pattern_length) {
+    std::vector<char> pattern_slots(pattern_length, 0);
+    for (std::size_t index = 0; index < barcode.size(); ++index) {
+        const char color = barcode[index];
+        if (color == '?') continue;
+        char& slot = pattern_slots[index % pattern_length];
+        if (slot == 0) slot = color;
+        else if (slot != color) return false;
     }
-    return static_cast<long long>(code.size());
+    return true;
 }
 
-static aoc::Result part1(const Data& data) {
+static long long min_instructions(const std::string& barcode) {
+    for (std::size_t pattern_length = 1; pattern_length <= barcode.size(); ++pattern_length) {
+        if (fits_pattern_length(barcode, pattern_length)) return pattern_length;
+    }
+    return barcode.size();
+}
+
+static aoc::Result part1(const Data& barcodes) {
     long long total = 0;
-    for (const auto& code : data) total += min_instructions(code);
+    for (const auto& barcode : barcodes) total += min_instructions(barcode);
     return total;
 }
 
-static aoc::Result part2(const Data& data) {
-    // Czesc 2: to byl jeden kod, znaki nowej linii sa przypadkowe -> sklej wszystkie linie
-    std::string giant;
-    for (const auto& code : data) giant += code;
-    // TODO: ten sam problem co w czesci 1, ale dla jednego napisu o dlugosci 20000
-    return min_instructions(giant);
+static aoc::Result part2(const Data& barcodes) {
+    std::string giant_barcode;
+    for (const auto& barcode : barcodes) giant_barcode += barcode;
+    return min_instructions(giant_barcode);
 }
 
 AOC_MAIN(parse, part1, part2)
